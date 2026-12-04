@@ -31,6 +31,7 @@ The assistant will automatically detect skills placed in `~/.claude/skills/` on 
 | [backlog-grooming](backlog-grooming/) | Groom a Jira or Asana backlog against the codebase and git history; propose-only |
 | [1password](1password/) | Secure `op` CLI read patterns that keep secrets out of the transcript |
 | [skill-creator](skill-creator/) | Guide for writing and updating skills |
+| [loose-ends](loose-ends/) | Audit a session for unfinished work before it closes; read-only |
 
 
 ## backlog-grooming
@@ -263,3 +264,14 @@ Rule sources and citations live in `references/writing-rules.md`; worked before/
 
 - Python 3.6+ (hook script, stdlib only)
 - Hook entries in `~/.claude/settings.json` (snippet in `SKILL.md`)
+
+
+## loose-ends
+
+Audits the current session before it closes. It checks each request against what was done and each claim against its proof. It also checks git and PR state, temporary changes to revert, deferred items, unsaved results, and open questions. It then sorts what remains into finish here, new session, ticket, or waiting. It reports only: it never commits, creates tickets, or starts sessions.
+
+Invoke it with `/loose-ends`, or ask "anything left?" at the end of a session.
+
+### Requirements
+
+- `git`, and `gh` for the PR state check
