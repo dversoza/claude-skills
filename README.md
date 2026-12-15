@@ -26,6 +26,7 @@ The assistant will automatically detect skills placed in `~/.claude/skills/` on 
 | [opensearch](opensearch/) | Read-only OpenSearch/Elasticsearch querying, index introspection, and search DSL execution |
 | [redis](redis/) | Read-only Redis / ElastiCache querying, key inspection, and cache debugging |
 | [zyte-api](zyte-api/) | Read-only Zyte API usage, cost, and health reporting via the Stats API |
+| [zendesk](zendesk/) | Read-only Zendesk Support tickets, comments, search and attachments via OAuth client credentials |
 | [asana](asana/) | Asana task CRUD (list/get/create/update) via an installable `asana` CLI |
 | [concise-writing](concise-writing/) | Simplified Technical English (ASD-STE100) style with per-artifact budgets, enforced by a blocking PreToolUse hook |
 | [backlog-grooming](backlog-grooming/) | Groom a Jira or Asana backlog against the codebase and git history; propose-only |
