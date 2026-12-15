@@ -32,6 +32,7 @@ The assistant will automatically detect skills placed in `~/.claude/skills/` on 
 | [1password](1password/) | Secure `op` CLI read patterns that keep secrets out of the transcript |
 | [skill-creator](skill-creator/) | Guide for writing and updating skills |
 | [loose-ends](loose-ends/) | Audit a session for unfinished work before it closes; read-only |
+| [ig-stories](ig-stories/) | Save Instagram stories in original quality from your own signed-in Chrome, then keep the ones about an event |
 
 
 ## backlog-grooming
@@ -275,3 +276,15 @@ Invoke it with `/loose-ends`, or ask "anything left?" at the end of a session.
 ### Requirements
 
 - `git`, and `gh` for the PR state check
+
+## ig-stories
+
+Saves Instagram stories you can already see in your own Chrome into a local archive, in original quality. It needs Claude in Chrome: Claude opens each account's story viewer, a script in the page records the media addresses the browser fetched, and the page hands that list to a receiver on 127.0.0.1 that downloads the files. The addresses do not pass through the conversation, and Claude never types a password.
+
+Four scripts do the work. `walker.js` runs in the Instagram tab. `server.py` is the local receiver and accepts only https addresses on Instagram's media hosts. `build.py` joins the parts into one file per story and makes an H.264 copy of each video; it needs `ffmpeg`. `triage.py` compares a batch with the archive, writes a numbered contact sheet, and files the stories you choose.
+
+    python3 ~/.claude/skills/ig-stories/scripts/server.py --selftest
+    python3 ~/.claude/skills/ig-stories/scripts/triage.py new WORK/built ARCHIVE
+    python3 ~/.claude/skills/ig-stories/scripts/triage.py keep WORK/built ARCHIVE REVIEW_FOLDER 1 3 5-12
+
+Stories expire after 24 hours, so run it soon after the event and again the next day. It does not cover feed posts, reels or highlights. Automated viewing is against Instagram's terms and each story viewed shows you as a viewer, so use it on your own account and at a human pace.
