@@ -1,6 +1,6 @@
 ---
 name: zendesk
-description: Read-only Zendesk Support access via the REST API. Use when the user asks to read a Zendesk ticket, its comments or screenshots, search tickets, look up a requester or organization, or pastes a <subdomain>.zendesk.com/agent/tickets/N link. Triggers on "zendesk ticket", "read ticket #744", "what did the customer say", "search zendesk", "open support tickets".
+description: Read-only Zendesk Support access via the REST API. Use when the user asks to read a Zendesk ticket, its comments or screenshots, search tickets, look up a requester or organization, or pastes a <subdomain>.zendesk.com/agent/tickets/N link. Triggers on "zendesk ticket", "read ticket #123", "what did the customer say", "search zendesk", "open support tickets".
 ---
 
 # Zendesk
@@ -48,7 +48,7 @@ Known gotchas:
 
 ```bash
 S=~/.claude/skills/zendesk/scripts/zendesk_query.py
-python3 $S ticket 744                                  # ticket, named custom fields, comments, attachment URLs
+python3 $S ticket 123                                  # ticket, named custom fields, comments, attachment URLs
 python3 $S search 'type:ticket status:new' --limit 25  # Zendesk search syntax
 python3 $S get /api/v2/users/123.json                  # any GET endpoint
 python3 $S download '<url>' <scratchpad>/zendesk       # save an attachment or inline screenshot, then Read it
