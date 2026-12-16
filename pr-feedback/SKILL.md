@@ -2,14 +2,41 @@
 name: pr-feedback
 description: Address PR review feedback including inline threads, general comments, bot-generated reviews, PR description findings, check run annotations (inline lint/type/security findings shown in the Files changed tab), code scanning alerts, and CI failures. Use when asked to handle, address, resolve, respond to, or work through PR review comments, review feedback, inline findings, or CI check failures. Triggers on requests like "address PR comments", "handle review feedback", "resolve PR reviews", "fix review comments", "go through PR feedback", "check CI failures", "fix the inline findings on the PR".
 context: fork
-background: false
+background: true
+model: opus
+argument-hint: [PR number, URL, or branch]
 ---
 
 # PR Feedback
 
-Fetch all review feedback and CI status from the PR associated with the current branch, triage each item, implement fixes, and propose responses.
+Fetch all review feedback and CI status for a PR, triage each item, implement fixes, and propose responses.
 
-All commands auto-detect the repository and PR from the current branch.
+## Step 0: Resolve the PR and Its Checkout
+
+The target PR is `$ARGUMENTS`: a number, a URL, or a branch name. If it is empty, use the PR of the current branch. Do not assume the current branch is the target.
+
+```bash
+gh pr view $ARGUMENTS --json number,url,headRefName,baseRefName,isCrossRepository
+```
+
+If the PR belongs to a different repository than the current directory, find its local clone under `~/aktos` or `~/dev` (match `git remote get-url origin`). If there is no clone, report it and stop.
+
+Find a checkout of `headRefName` with `git worktree list --porcelain`, in this order:
+
+1. The current directory is on `headRefName`: work here.
+2. Another worktree has `headRefName` checked out: work in that path.
+3. No checkout exists: create one. `gh pr checkout` handles fork PRs and existing local branches.
+
+```bash
+git worktree add --detach .claude/worktrees/pr-{number}
+cd .claude/worktrees/pr-{number} && gh pr checkout {number}
+```
+
+Never switch branches in the current checkout. It can hold uncommitted work.
+
+In an existing worktree, run `git fetch origin` and compare with `origin/{headRefName}`. If it is behind, run `git pull --ff-only`. If it has uncommitted changes or has diverged, report the state and stop. Do not stash, reset, or discard.
+
+The shell resets its working directory between commands. Prefix each command with `cd {worktree} &&`, use absolute paths for file edits, and pass `--repo OWNER/REPO --pr {number}` to every `pr_feedback.py` call.
 
 ## Step 1: Fetch All Review Feedback
 
@@ -22,7 +49,7 @@ python3 ~/.claude/skills/pr-feedback/scripts/pr_feedback.py comments     # gener
 python3 ~/.claude/skills/pr-feedback/scripts/pr_feedback.py annotations  # check run annotations and code scanning alerts
 ```
 
-If any fails (no PR for current branch, auth issues), report the error and stop.
+Add `--repo OWNER/REPO --pr {number}` from Step 0 to each command. If any fails (auth issues, wrong PR), report the error and stop.
 
 `threads` returns `unresolved_threads` with thread_id, path, line, and comments (each with node_id, database_id, diff_hunk).
 
@@ -158,10 +185,11 @@ When fixing, read the relevant test file and source file to understand the failu
 ## Step 5: Report Back
 
 You run as a subagent, so you cannot ask the user anything. Stop after the code
-changes are made and verified. Do not commit, do not push, and do not post any
+changes are made and verified. The main session reviews this report and decides
+what to keep, commit, push, or post. Do not commit, do not push, and do not post any
 reply, reaction, or resolve.
 
-Return a report grouped by action:
+Start the report with the PR URL and the absolute worktree path, so the caller commits and pushes from the right checkout. Then group it by action:
 
 1. **Implemented** -- each change with file path, line, and what was done
 2. **Dismissed** -- each with the explanation
